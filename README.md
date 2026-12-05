@@ -2,23 +2,32 @@
 
 A decision-making tool that helps assess whether an incident qualifies as a major incident under the Digital Operational Resilience Act (DORA).
 
+**Live version:** <https://m-d-johnson.github.io/dora-major-incident-tool/>
+
 ## Overview
 
 This tool implements a flowchart-based decision process to determine if an incident should be classified as:
+
 - A major security incident
 - A major operational incident
 - Not a major incident
 
+The questions follow Commission Delegated Regulation (EU) 2024/1772, which sets out the criteria for classifying ICT-related incidents under DORA (Regulation (EU) 2022/2554).
+
 ## Features
 
 - Interactive decision flowchart
-- Decision history tracking
+- Progress indicator for the six materiality thresholds
+- Decision history tracking, with a timestamp (including time zone) for each answer
 - Copy decision log to clipboard
-- Clear visual feedback
+- Clear visual feedback, with colour-coded questions and outcomes
+- Screen-reader support (ARIA labels and live announcements)
+
+Everything runs in your browser. Answers are kept in memory only: nothing is stored or sent anywhere, and the history is cleared when you reload the page or start a new assessment.
 
 ## How to Use
 
-1. Open `index.html` in a web browser
+1. Open the [live version](https://m-d-johnson.github.io/dora-major-incident-tool/), or open `index.html` in a web browser
 2. Answer the questions presented in the flowchart
 3. Follow the decision path based on your answers
 4. Review the outcome and required actions
@@ -26,19 +35,45 @@ This tool implements a flowchart-based decision process to determine if an incid
 
 ## Decision Paths
 
+The assessment starts with a gate question on whether the incident affects critical services (Article 6), then asks whether there has been successful, malicious and unauthorised access that may result in data losses (Article 9(5)(b)). If neither of those ends the assessment, it asks about six materiality thresholds:
+
+1. Clients, financial counterparts and transactions (Article 9(1))
+2. Reputational impact (Article 9(2))
+3. Duration and service downtime (Article 9(3))
+4. Geographical spread (Article 9(4))
+5. Economic impact (Article 9(6))
+6. Data losses (Article 9(5)(a))
+
 The tool includes several decision paths:
 
 1. **Direct Not Major**: When the incident doesn't affect critical services
-2. **Major Security Incident**: When there's a malicious intrusion
-3. **Major Operational Incident**: When 2 or more operational criteria are met
-4. **Not Major**: When fewer than 2 operational criteria are met
+2. **Major Security Incident**: When there's been a successful, malicious and unauthorised access that may result in data losses
+3. **Major Operational Incident**: When 2 or more of the six materiality thresholds are met
+4. **Not Major**: When fewer than 2 materiality thresholds are met
+
+The "not major" outcome also reminds you about recurring incidents (Article 8(2)), which may need to be reclassified as major.
 
 ## Technical Details
 
 - Built with vanilla JavaScript
-- No external dependencies
+- No runtime dependencies (npm is only used for linting)
 - Self-contained HTML/CSS/JS files
 - Uses modern browser APIs (Clipboard API)
+- Hosted on GitHub Pages, served straight from the root of the `main` branch (`.nojekyll` turns off Jekyll processing)
+
+## Project Structure
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | The page, including its CSS |
+| `script.js` | The flowchart definition and all of the page logic |
+| `404.html` | Custom "page not found" page used by GitHub Pages |
+| `server.js` | Optional local development server (Node.js, no dependencies) |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
+| `eslint.config.mjs`, `package.json` | Lint configuration |
+| `.github/workflows/lint.yml` | CI workflow that runs the linter |
+
+To change the questions, thresholds or outcomes, edit the `flowchart` object at the top of `script.js`.
 
 ## Running Locally
 
@@ -46,7 +81,7 @@ You can run this tool locally using any HTTP server. For example:
 
 ```bash
 # Using Python 3
-python -m http.server 8080
+python3 -m http.server 8080
 
 # Using Node.js
 npx http-server -p 8080
@@ -55,6 +90,26 @@ npx http-server -p 8080
 node server.js
 ```
 
-The included `server.js` script will automatically find an available port if the default port (8080) is in use.
+Run these commands from the root of the repository. The included `server.js` script will automatically find an available port if the default port (8080) is in use.
 
-Then open your browser and navigate to the URL shown in the console (typically `http://localhost:8080`). 
+Then open your browser and navigate to the URL shown in the console (typically `http://localhost:8080`).
+
+## Linting
+
+JavaScript is linted with [ESLint](https://eslint.org/) using its recommended rules (see `eslint.config.mjs`). You need Node.js 20.19 or later in the 20.x line, 22.13 or later in the 22.x line, or 24 or later (the versions ESLint 10 supports).
+
+```bash
+npm install
+npm run lint
+```
+
+The [lint workflow](.github/workflows/lint.yml) runs the same check on every push to `main` and on every pull request.
+
+## References
+
+- [Commission Delegated Regulation (EU) 2024/1772](https://eur-lex.europa.eu/eli/reg_del/2024/1772/), on the criteria for classifying ICT-related incidents
+- [Joint Committee final report on the draft RTS on classification of major incidents](https://www.esma.europa.eu/sites/default/files/2024-01/JC_2023_83_-_Final_Report_on_draft_RTS_on_classification_of_major_incidents_and_significant_cyber_threats.pdf)
+
+## Licence
+
+[MIT](LICENSE)
