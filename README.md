@@ -96,7 +96,7 @@ Then open your browser and navigate to the URL shown in the console (typically `
 
 ## Linting
 
-JavaScript is linted with [ESLint](https://eslint.org/) using its recommended rules (see `eslint.config.mjs`). You need Node.js 20.19 or later.
+JavaScript is linted with [ESLint](https://eslint.org/) using its recommended rules (see `eslint.config.mjs`). You need Node.js 20.19 or later in the 20.x line, 22.13 or later in the 22.x line, or 24 or later (the versions ESLint 10 supports).
 
 ```bash
 npm install
