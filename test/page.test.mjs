@@ -126,8 +126,12 @@ describe("page", () => {
     assert.equal(copied.length, 1);
     assert.ok(copied[0].endsWith("OUTCOME: This is a MAJOR OPERATIONAL INCIDENT under DORA."));
     assert.equal(elements["copy-log"].textContent, "Copied!");
+    assert.equal(elements["copy-log"].style.backgroundColor, "#FF9800");
+    assert.equal(elements["copy-feedback"].textContent, "Copied to clipboard!");
     page.flush();
     assert.equal(elements["copy-log"].textContent, "Copy Log");
+    assert.equal(elements["copy-log"].style.backgroundColor, "#4CAF50");
+    assert.equal(elements["copy-feedback"].style.display, "none");
     assert.equal(page.body.children.length, 0, "announcements are removed after the timeout");
   });
 
@@ -135,6 +139,11 @@ describe("page", () => {
     const { elements, click, announcements } = loadPage();
     click("No");
     assert.equal(elements["current-node"].className, "node node-outcome-not-major");
+    // The screen-reader label carries the outcome text without its HTML tags
+    const label = elements["current-node"].getAttribute("aria-label");
+    assert.ok(label.startsWith("Current Question: This is NOT a major incident under DORA."), label);
+    assert.ok(label.includes("Recurring Incidents (Article 8(2)):"), label);
+    assert.ok(!label.includes("<strong>"), label);
     click("Start New Assessment");
     assert.equal(elements["history-list"].children.length, 0);
     assert.equal(elements["history-list"].getAttribute("aria-label"), "No decisions made yet");
