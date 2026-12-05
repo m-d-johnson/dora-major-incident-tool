@@ -14,6 +14,16 @@ export default [
     },
   },
   {
+    // Flowchart and decision logic: a classic script in the browser, and a
+    // CommonJS module under Node (for the tests).
+    files: ['assessment.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'script',
+      globals: { ...globals.browser, module: 'readonly' },
+    },
+  },
+  {
     // Local development server (CommonJS, runs under Node).
     files: ['server.js'],
     languageOptions: {
@@ -23,7 +33,8 @@ export default [
     },
   },
   {
-    files: ['eslint.config.mjs'],
+    // Tests (node:test, ES modules).
+    files: ['eslint.config.mjs', 'test/**/*.mjs'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

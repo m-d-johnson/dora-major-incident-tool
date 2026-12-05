@@ -1,4 +1,4 @@
-name: Lint
+name: Lint and test
 
 on:
   push:
@@ -23,3 +23,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+
+  test:
+    # Same runner selection as the eslint job (see the comment above).
+    runs-on: ${{ (github.event.pull_request.head.repo.fork && 'ubuntu-latest') || vars.CI_RUNS_ON || 'dora-runners' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run coverage

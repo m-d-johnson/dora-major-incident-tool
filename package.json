@@ -6,6 +6,8 @@
   "license": "MIT",
   "scripts": {
     "lint": "eslint .",
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"*.js\" --test-coverage-lines=97 \"test/**/*.test.mjs\"",
     "start": "node server.js"
   },
   "devDependencies": {

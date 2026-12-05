@@ -56,7 +56,7 @@ The "not major" outcome also reminds you about recurring incidents (Article 8(2)
 ## Technical Details
 
 - Built with vanilla JavaScript
-- No runtime dependencies (npm is only used for linting)
+- No runtime dependencies (npm is only used for linting and testing)
 - Self-contained HTML/CSS/JS files
 - Uses modern browser APIs (Clipboard API)
 - Hosted on GitHub Pages, served straight from the root of the `main` branch (`.nojekyll` turns off Jekyll processing)
@@ -66,14 +66,18 @@ The "not major" outcome also reminds you about recurring incidents (Article 8(2)
 | Path | Purpose |
 | --- | --- |
 | `index.html` | The page, including its CSS |
-| `script.js` | The flowchart definition and all of the page logic |
+| `assessment.js` | The flowchart definition and the classification logic (no DOM access, so it can be tested under Node) |
+| `script.js` | The page behaviour: renders the current question and history, and wires up the buttons |
 | `404.html` | Custom "page not found" page used by GitHub Pages |
 | `server.js` | Optional local development server (Node.js, no dependencies) |
+| `test/` | Tests, run with Node's built-in test runner |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 | `eslint.config.mjs`, `package.json` | Lint configuration |
-| `.github/workflows/lint.yml` | CI workflow that runs the linter (see [Continuous integration](#continuous-integration)) |
+| `.github/workflows/lint.yml` | CI workflow that runs the linter and the tests (see [Continuous integration](#continuous-integration)) |
 
-To change the questions, thresholds or outcomes, edit the `flowchart` object at the top of `script.js`.
+To change the questions, thresholds or outcomes, edit the `flowchart` object at the top of `assessment.js`.
+
+`assessment.js` is a classic script rather than an ES module so that `index.html` still works when opened straight from disk (browsers refuse to load ES modules from `file://`). In the browser it defines `window.DoraAssessment`, which `script.js` uses; under Node it is a CommonJS module.
 
 ## Running Locally
 
@@ -105,11 +109,28 @@ npm run lint
 
 The [lint workflow](.github/workflows/lint.yml) runs the same check on every push to `main` and on every pull request.
 
+## Testing
+
+The tests use Node's built-in test runner (`node:test`), so they need no extra dependencies and run offline. They cover:
+
+- the classification rules from Delegated Regulation (EU) 2024/1772, by walking the real flowchart (including every combination of the six materiality thresholds)
+- the structure of the flowchart (every answer leads somewhere, every question is reachable, the threshold figures)
+- the page wiring in `script.js`, loaded with a minimal fake DOM
+- the local development server in `server.js`
+
+```bash
+npm install
+npm test           # Node.js 20 or later
+npm run coverage   # with a coverage report; needs Node.js 22.8 or later
+```
+
+The `test` job in the [lint workflow](.github/workflows/lint.yml) runs `npm run coverage`, which fails if line coverage drops below 97%.
+
 ## Continuous integration
 
-The only CI job is `eslint` in the [lint workflow](.github/workflows/lint.yml). Nothing in CI builds or publishes the site: GitHub Pages serves the root of `main` directly.
+There are two CI jobs in the [lint workflow](.github/workflows/lint.yml): `eslint` and `test`. Nothing in CI builds or publishes the site: GitHub Pages serves the root of `main` directly.
 
-- **Pushes to `main` and pull requests from branches in this repository** run on the homelab self-hosted runner pool (runner label `dora-runners`). The runner image is minimal, so the job installs Node.js itself with `actions/setup-node`.
+- **Pushes to `main` and pull requests from branches in this repository** run on the homelab self-hosted runner pool (runner label `dora-runners`). The runner image is minimal, so each job installs Node.js itself with `actions/setup-node`.
 - **Pull requests from forks** always run on GitHub-hosted `ubuntu-latest` runners, so code from outside this repository never runs on the homelab. The workflow has no `pull_request_target`, `issue_comment` or `workflow_run` triggers.
 
 The repository variable `CI_RUNS_ON` is a kill switch. To move every job back to GitHub-hosted runners (for example if the homelab is down):
