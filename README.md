@@ -71,7 +71,7 @@ The "not major" outcome also reminds you about recurring incidents (Article 8(2)
 | `server.js` | Optional local development server (Node.js, no dependencies) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 | `eslint.config.mjs`, `package.json` | Lint configuration |
-| `.github/workflows/lint.yml` | CI workflow that runs the linter |
+| `.github/workflows/lint.yml` | CI workflow that runs the linter (see [Continuous integration](#continuous-integration)) |
 
 To change the questions, thresholds or outcomes, edit the `flowchart` object at the top of `script.js`.
 
@@ -104,6 +104,25 @@ npm run lint
 ```
 
 The [lint workflow](.github/workflows/lint.yml) runs the same check on every push to `main` and on every pull request.
+
+## Continuous integration
+
+The only CI job is `eslint` in the [lint workflow](.github/workflows/lint.yml). Nothing in CI builds or publishes the site: GitHub Pages serves the root of `main` directly.
+
+- **Pushes to `main` and pull requests from branches in this repository** run on the homelab self-hosted runner pool (runner label `dora-runners`). The runner image is minimal, so the job installs Node.js itself with `actions/setup-node`.
+- **Pull requests from forks** always run on GitHub-hosted `ubuntu-latest` runners, so code from outside this repository never runs on the homelab. The workflow has no `pull_request_target`, `issue_comment` or `workflow_run` triggers.
+
+The repository variable `CI_RUNS_ON` is a kill switch. To move every job back to GitHub-hosted runners (for example if the homelab is down):
+
+```bash
+gh variable set CI_RUNS_ON -R m-d-johnson/dora-major-incident-tool -b ubuntu-latest
+```
+
+To go back to the homelab pool:
+
+```bash
+gh variable delete CI_RUNS_ON -R m-d-johnson/dora-major-incident-tool
+```
 
 ## References
 
