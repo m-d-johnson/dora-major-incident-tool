@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   eslint:
-    runs-on: ubuntu-latest
+    # Runs on the homelab ARC runner pool (dora-runners). Pull requests from
+    # forks always go to GitHub-hosted runners so outside code never runs on
+    # the homelab. Set the repo variable CI_RUNS_ON=ubuntu-latest to move
+    # this job back to GitHub-hosted runners (see README, "Continuous integration").
+    runs-on: ${{ (github.event.pull_request.head.repo.fork && 'ubuntu-latest') || vars.CI_RUNS_ON || 'dora-runners' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
