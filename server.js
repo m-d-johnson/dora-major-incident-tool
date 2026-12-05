@@ -20,8 +20,9 @@ const server = http.createServer((req, res) => {
     filePath = "./index.html";
   }
   filePath = path.normalize(filePath);
+  const root = path.resolve(".");
   const resolved = path.resolve(filePath);
-  if (!resolved.startsWith(path.resolve("."))) {
+  if (resolved !== root && !resolved.startsWith(root + path.sep)) {
     res.writeHead(403);
     res.end("Forbidden");
     return;
@@ -72,22 +73,22 @@ const server = http.createServer((req, res) => {
   });
 });
 
-// Function to try starting the server on a specific port
-function tryStartServer(port) {
-  server
-    .listen(port, () => {
-      console.log(`Server running at http://localhost:${port}/`);
-      console.log("Press Ctrl+C to stop the server");
-    })
-    .on("error", (err) => {
-      if (err.code === "EADDRINUSE") {
-        console.log(`Port ${port} is busy, trying ${port + 1}...`);
-        tryStartServer(port + 1);
-      } else {
-        console.error("Server error:", err);
-      }
-    });
-}
+// If the port is busy, try the next one. The handlers are registered once so
+// that repeated retries do not stack up duplicate listeners.
+server.on("listening", () => {
+  console.log(`Server running at http://localhost:${port}/`);
+  console.log("Press Ctrl+C to stop the server");
+});
+
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.log(`Port ${port} is busy, trying ${port + 1}...`);
+    port += 1;
+    server.listen(port);
+  } else {
+    console.error("Server error:", err);
+  }
+});
 
 // Start the server
-tryStartServer(port);
+server.listen(port);
