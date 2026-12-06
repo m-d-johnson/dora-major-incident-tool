@@ -19,8 +19,8 @@ JavaScript with no runtime dependencies; GitHub Pages serves the root of `main` 
 | `.github/workflows/lint.yml` | CI on Node 22: the `eslint` job (`npm ci`, `npm run lint`) and the `test` job (`npm ci`, `npm run coverage`) |
 
 To change the questions, thresholds or outcomes, edit the `flowchart` object in `assessment.js`.
-`index.html` must load `assessment.js` before `script.js`. Keep the article references (Articles 6, 8(2), 9(1)–9(6)) and the README's
-"Decision Paths" section in step with it.
+`index.html` must load `assessment.js` before `script.js`. Keep the article references
+(Articles 6, 8(2), 9(1)–9(6)) and the README's "Decision Paths" section in step with it.
 
 ## Build, test, lint
 
@@ -61,5 +61,5 @@ timestamps and "Copy Log".
 ## Environment
 
 **Cloud-ready.** Editing, linting, the tests and running the local server need only Node and
-the npm registry, which the Claude Code cloud VM has; no setup hook is needed. Use the VM's Chrome to
-check the page.
+the npm registry, which the Claude Code cloud VM has; no setup hook is needed. Use the VM's
+Chrome to check the page.
