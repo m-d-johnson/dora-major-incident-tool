@@ -9,28 +9,33 @@ JavaScript with no runtime dependencies; GitHub Pages serves the root of `main` 
 | Path | What |
 | --- | --- |
 | `index.html` | The page, including its CSS |
-| `script.js` | The `flowchart` object (questions, thresholds, outcomes) and all page logic |
+| `assessment.js` | The `flowchart` object (questions, thresholds, outcomes) and the classification logic. A classic script with no DOM access: `window.DoraAssessment` in the browser, a CommonJS module under Node (for the tests) |
+| `script.js` | The DOM wiring only: renders questions, history and outcomes using `window.DoraAssessment` |
 | `404.html` | GitHub Pages' "page not found" page |
 | `server.js` | Optional local dev server (Node, no dependencies; finds a free port from 8080) |
 | `.nojekyll` | Makes GitHub Pages serve the files without Jekyll |
-| `eslint.config.mjs`, `package.json` | ESLint setup; npm is used only for linting |
-| `.github/workflows/lint.yml` | CI: `npm ci` and `npm run lint` on Node 22 |
+| `test/` | Tests with Node's built-in runner (`*.test.mjs`): `assessment.test.mjs` (the classification logic against the Regulation), `page.test.mjs` (loads both scripts into a fake DOM and clicks through), `server.test.mjs` (the dev server, no sockets) |
+| `eslint.config.mjs`, `package.json` | ESLint setup and the npm scripts; npm is used only for linting and testing |
+| `.github/workflows/lint.yml` | CI on Node 22: the `eslint` job (`npm ci`, `npm run lint`) and the `test` job (`npm ci`, `npm run coverage`) |
 
-To change the questions, thresholds or outcomes, edit the `flowchart` object at the top of
-`script.js`. Keep the article references (Articles 6, 8(2), 9(1)–9(6)) and the README's
+To change the questions, thresholds or outcomes, edit the `flowchart` object in `assessment.js`.
+`index.html` must load `assessment.js` before `script.js`. Keep the article references (Articles 6, 8(2), 9(1)–9(6)) and the README's
 "Decision Paths" section in step with it.
 
 ## Build, test, lint
 
-There is no build step and no automated tests.
+There is no build step.
 
 ```bash
-npm ci          # Node 20.19+, 22.13+ or 24+ (ESLint 10)
-npm run lint    # ESLint recommended rules: script.js as a browser script, server.js as CommonJS
-node server.js  # serve locally, then open the URL it prints (usually http://localhost:8080)
+npm ci             # Node 20.19+, 22.13+ or 24+ (ESLint 10); or npm install
+npm run lint       # ESLint recommended rules: script.js and assessment.js as browser scripts, server.js as CommonJS
+npm test           # node --test: finds test/*.test.mjs; Node 20+, offline, no credentials
+npm run coverage   # what CI runs: coverage of the root *.js files, fails below 97% lines; Node 22.8+
+npm start          # or node server.js: serves on port 8080, or the next free port if it's busy
 ```
 
-Check behaviour by hand in a browser: every decision path, the progress indicator, the history
+The tests cover the decision logic, the page wiring (in a fake DOM) and the dev server. Still
+check behaviour by hand in a browser: every decision path, the progress indicator, the history
 timestamps and "Copy Log".
 
 ## Conventions
@@ -55,6 +60,6 @@ timestamps and "Copy Log".
 
 ## Environment
 
-**Cloud-ready.** Editing, linting and running the local server need only Node and the npm
-registry, which the Claude Code cloud VM has; no setup hook is needed. Use the VM's Chrome to
+**Cloud-ready.** Editing, linting, the tests and running the local server need only Node and
+the npm registry, which the Claude Code cloud VM has; no setup hook is needed. Use the VM's Chrome to
 check the page.
